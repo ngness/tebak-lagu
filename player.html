@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tebak Lagu</title>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -21,84 +21,149 @@
     --cD: #22C55E;
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body {
+  html, body {
     margin: 0;
-    background: radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.14), transparent 50%), var(--bg);
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.14), transparent 55%), var(--bg);
     color: var(--text);
-    min-height: 100vh;
+  }
+  body {
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: 12px 14px;
   }
+
   .box {
     background: var(--panel);
     border: 1.5px solid var(--line);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     border-radius: 20px;
-    padding: 24px 20px;
-    margin: auto 0;
+    padding: 20px 18px;
+    width: 100%;
     text-align: center;
   }
+  .box.centered {
+    margin: auto 0;
+  }
+
   input {
-    width: 100%; padding: 14px; font-size: 16px;
-    background: rgba(15, 23, 42, 0.9); color: #F8FAFC;
-    border: 1.5px solid var(--line); border-radius: 12px;
-    margin: 12px 0 14px; text-align: center; font-weight: 700;
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #F8FAFC;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    margin: 8px 0 12px;
+    text-align: center;
+    font-weight: 700;
   }
   .avatar-picker {
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    margin: 8px 0 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+    margin: 10px 0 12px;
   }
   .av-opt {
-    width: 42px; height: 42px; border-radius: 10px;
-    background: rgba(30, 41, 59, 0.85); border: 1.5px solid transparent;
-    font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1.5px solid transparent;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: transform .15s ease, border-color .15s ease, background .15s ease;
   }
   .av-opt.active {
     border-color: var(--accent);
-    background: rgba(56, 189, 248, 0.2);
-    transform: scale(1.1);
+    background: rgba(56, 189, 248, 0.22);
+    transform: scale(1.08);
   }
   button.primary {
-    width: 100%; padding: 14px;
+    width: 100%;
+    padding: 13px;
     background: linear-gradient(135deg, #38BDF8, #2563EB);
-    color: #fff; border: none; border-radius: 12px;
-    font-size: 16px; font-weight: 800; cursor: pointer;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
   }
-  .avatar-big { font-size: 70px; margin-bottom: 8px; }
+  button.primary:active { transform: scale(0.98); }
+
+  .avatar-big { font-size: 64px; margin-bottom: 8px; line-height: 1.1; }
+
   .header {
-    display: flex; justify-content: space-between; align-items: center;
-    background: var(--panel); border: 1.5px solid var(--line); padding: 10px 16px;
-    border-radius: 14px; font-weight: 800; color: var(--accent); margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    flex-shrink: 0;
   }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
   .btn-opsi {
     border: 2px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    border-radius: 16px; color: #fff; font-size: 40px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: transform .15s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    border-radius: 16px;
+    color: #fff;
+    font-size: clamp(32px, 8vw, 44px);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-height: 0;
+    transition: transform .12s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .btn-opsi.A { background: var(--cA); }
   .btn-opsi.B { background: var(--cB); }
   .btn-opsi.C { background: var(--cC); color: #0F172A; }
   .btn-opsi.D { background: var(--cD); }
-  .btn-opsi:active { transform: scale(0.94); }
+  .btn-opsi:active { transform: scale(0.95); }
 
   .feedback {
-    flex: 1; border-radius: 20px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #fff; text-align: center; padding: 24px;
-    animation: pop .3s cubic-bezier(0.22, 1, 0.36, 1);
+    flex: 1;
+    min-height: 0;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+    animation: pop .28s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
   }
   .feedback.benar { background: linear-gradient(160deg, #16A34A, #15803D); }
   .feedback.salah { background: linear-gradient(160deg, #DC2626, #991B1B); }
   .fb-quote {
     margin: 10px 0 14px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     max-width: 320px;
     line-height: 1.4;
@@ -106,26 +171,26 @@
     padding: 10px 14px;
     border-radius: 12px;
   }
-  @keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes pop { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style>
 </head>
 <body>
 
-<div id="view-login" class="box">
-  <h2 style="color:#38BDF8;margin:0;">🎵 Tebak Lagu</h2>
-  <p style="color:#94A3B8;margin:6px 0 0;font-size:14px;">Pilih avatar & masukkan nama kamu</p>
+<div id="view-login" class="box centered">
+  <h2 style="color:#38BDF8;margin:0;font-size:22px;">🎵 Tebak Lagu</h2>
+  <p style="color:#94A3B8;margin:5px 0 0;font-size:13px;">Pilih avatar & masukkan nama kamu</p>
   <div class="avatar-picker" id="avatar-picker"></div>
   <input type="text" id="input-nama" placeholder="Nama kamu..." maxlength="15">
   <button class="primary" onclick="gabung()">Gabung Game</button>
 </div>
 
-<div id="view-lobby" class="box" style="display:none;">
+<div id="view-lobby" class="box centered" style="display:none;">
   <div class="avatar-big" id="lobby-avatar">😎</div>
   <h2 id="lobby-nama" style="color:#38BDF8;margin:0 0 8px;"></h2>
   <p style="color:#94A3B8;font-size:15px;margin:0;">sabar nunggu yg lain join...</p>
 </div>
 
-<div id="view-play" style="display:none;flex:1;flex-direction:column;">
+<div id="view-play" style="display:none;flex:1;min-height:0;flex-direction:column;">
   <div class="header">
     <span id="p-head"></span>
     <span id="p-skor" style="color:#FACC15;">0 poin</span>
@@ -136,25 +201,25 @@
     <button class="btn-opsi C" onclick="jawab(2)">C</button>
     <button class="btn-opsi D" onclick="jawab(3)">D</button>
   </div>
-  <div id="p-locked" class="box" style="display:none;flex:1;">
-    <div style="font-size:48px;">🔒</div>
-    <h3>Jawaban terkunci!</h3>
-    <p style="color:#94A3B8;">Tunggu hasil di layar TV...</p>
+  <div id="p-locked" class="box centered" style="display:none;">
+    <div style="font-size:46px;">🔒</div>
+    <h3 style="margin:8px 0 4px;">Jawaban terkunci!</h3>
+    <p style="color:#94A3B8;margin:0;">Tunggu hasil di layar TV...</p>
   </div>
 </div>
 
 <div id="view-feedback" class="feedback" style="display:none;">
-  <div id="fb-icon" style="font-size:68px;"></div>
-  <h1 id="fb-text" style="margin:6px 0 0;"></h1>
+  <div id="fb-icon" style="font-size:64px;"></div>
+  <h1 id="fb-text" style="margin:6px 0 0;font-size:32px;"></h1>
   <div class="fb-quote" id="fb-quote"></div>
   <div id="fb-poin" style="font-size:22px;font-weight:900;"></div>
 </div>
 
-<div id="view-finish" class="box" style="display:none;">
+<div id="view-finish" class="box centered" style="display:none;">
   <div class="avatar-big" id="fin-avatar"></div>
   <h2 style="color:#38BDF8;margin:0;">Game Selesai!</h2>
-  <p id="fin-rank" style="font-size:28px;font-weight:900;color:#FACC15;margin:12px 0;"></p>
-  <p id="fin-skor" style="font-size:20px;font-weight:800;color:#F8FAFC;margin:0;"></p>
+  <p id="fin-rank" style="font-size:26px;font-weight:900;color:#FACC15;margin:10px 0 6px;"></p>
+  <p id="fin-skor" style="font-size:19px;font-weight:800;color:#F8FAFC;margin:0;"></p>
 </div>
 
 <script src="config.js"></script>
@@ -184,7 +249,6 @@
   let feedbackShownForSoal = -1;
   let myData = { skor: 0, lastDelta: 0, lastCorrect: false };
 
-  // Render avatar picker
   const pickerEl = document.getElementById('avatar-picker');
   pickerEl.innerHTML = AVATARS.map(av =>
     `<button type="button" class="av-opt ${av === pavatar ? 'active' : ''}" onclick="pilihAvatar('${av}', this)">${av}</button>`
