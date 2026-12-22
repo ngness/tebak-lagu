@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tebak Lagu</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg: #070B14;
+    --panel: rgba(17, 25, 44, 0.94);
+    --line: rgba(148, 163, 184, 0.22);
+    --accent: #38BDF8;
+    --gold: #FACC15;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --cA: #EF4444;
+    --cB: #3B82F6;
+    --cC: #FACC15;
+    --cD: #22C55E;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.14), transparent 50%), var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+  }
+  .box {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin: auto 0;
+    text-align: center;
+  }
+  input {
+    width: 100%; padding: 14px; font-size: 16px;
+    background: rgba(15, 23, 42, 0.9); color: #F8FAFC;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    margin: 12px 0 14px; text-align: center; font-weight: 700;
+  }
+  .avatar-picker {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    margin: 8px 0 18px;
+  }
+  .av-opt {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(30, 41, 59, 0.85); border: 1.5px solid transparent;
+    font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .av-opt.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.2);
+    transform: scale(1.1);
+  }
+  button.primary {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #38BDF8, #2563EB);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  }
+  .avatar-big { font-size: 70px; margin-bottom: 8px; }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1.5px solid var(--line); padding: 10px 16px;
+    border-radius: 14px; font-weight: 800; color: var(--accent); margin-bottom: 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+  .btn-opsi {
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    border-radius: 16px; color: #fff; font-size: 40px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform .15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-opsi.A { background: var(--cA); }
+  .btn-opsi.B { background: var(--cB); }
+  .btn-opsi.C { background: var(--cC); color: #0F172A; }
+  .btn-opsi.D { background: var(--cD); }
+  .btn-opsi:active { transform: scale(0.94); }
+
+  .feedback {
+    flex: 1; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; text-align: center; padding: 24px;
+    animation: pop .3s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+  .feedback.benar { background: linear-gradient(160deg, #16A34A, #15803D); }
+  .feedback.salah { background: linear-gradient(160deg, #DC2626, #991B1B); }
+  .fb-quote {
+    margin: 10px 0 14px;
+    font-size: 17px;
+    font-weight: 700;
+    max-width: 320px;
+    line-height: 1.4;
+    background: rgba(15, 23, 42, 0.25);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  @keyframes pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div id="view-login" class="box">
+  <h2 style="color:#38BDF8;margin:0;">🎵 Tebak Lagu</h2>
+  <p style="color:#94A3B8;margin:6px 0 0;font-size:14px;">Pilih avatar & masukkan nama kamu</p>
+  <div class="avatar-picker" id="avatar-picker"></div>
+  <input type="text" id="input-nama" placeholder="Nama kamu..." maxlength="15">
+  <button class="primary" onclick="gabung()">Gabung Game</button>
+</div>
+
+<div id="view-lobby" class="box" style="display:none;">
+  <div class="avatar-big" id="lobby-avatar">😎</div>
+  <h2 id="lobby-nama" style="color:#38BDF8;margin:0 0 8px;"></h2>
+  <p style="color:#94A3B8;font-size:15px;margin:0;">sabar nunggu yg lain join...</p>
+</div>
+
+<div id="view-play" style="display:none;flex:1;flex-direction:column;">
+  <div class="header">
+    <span id="p-head"></span>
+    <span id="p-skor" style="color:#FACC15;">0 poin</span>
+  </div>
+  <div class="grid" id="p-grid">
+    <button class="btn-opsi A" onclick="jawab(0)">A</button>
+    <button class="btn-opsi B" onclick="jawab(1)">B</button>
+    <button class="btn-opsi C" onclick="jawab(2)">C</button>
+    <button class="btn-opsi D" onclick="jawab(3)">D</button>
+  </div>
+  <div id="p-locked" class="box" style="display:none;flex:1;">
+    <div style="font-size:48px;">🔒</div>
+    <h3>Jawaban terkunci!</h3>
+    <p style="color:#94A3B8;">Tunggu hasil di layar TV...</p>
+  </div>
+</div>
+
+<div id="view-feedback" class="feedback" style="display:none;">
+  <div id="fb-icon" style="font-size:68px;"></div>
+  <h1 id="fb-text" style="margin:6px 0 0;"></h1>
+  <div class="fb-quote" id="fb-quote"></div>
+  <div id="fb-poin" style="font-size:22px;font-weight:900;"></div>
+</div>
+
+<div id="view-finish" class="box" style="display:none;">
+  <div class="avatar-big" id="fin-avatar"></div>
+  <h2 style="color:#38BDF8;margin:0;">Game Selesai!</h2>
+  <p id="fin-rank" style="font-size:28px;font-weight:900;color:#FACC15;margin:12px 0;"></p>
+  <p id="fin-skor" style="font-size:20px;font-weight:800;color:#F8FAFC;margin:0;"></p>
+</div>
+
+<script src="config.js"></script>
+<script>
+  const AVATARS = ['😎','🤠','🤩','🦊','🐼','🐸','🐯','🦁','🐙','🦄','🚀','🎧','🎸','🎤','👾'];
+  const TEKS_BENAR = [
+    "Kamu jago banget, kalcer sekali!",
+    "WOW si pemegang Spotify trend!",
+    "Kupingnya terlatih, langsung tembus!",
+    "Auto masuk playlist malam ini nih!"
+  ];
+  const TEKS_SALAH = [
+    "Coba lagi pasti bisa!",
+    "Kurang kalcer kamu!",
+    "Kamu jagonya solawatan deh bukan nyanyi!",
+    "Ah kamu mah pura-pura nggak bisa!"
+  ];
+
+  let pid = localStorage.getItem('tl_pid');
+  let pnama = localStorage.getItem('tl_nama');
+  let pavatar = localStorage.getItem('tl_avatar') || AVATARS[0];
+  let psession = localStorage.getItem('tl_session');
+  let activeSession = null;
+  let playerListenerRef = null;
+  let currentSoal = -1;
+  let sudahJawab = false;
+  let feedbackShownForSoal = -1;
+  let myData = { skor: 0, lastDelta: 0, lastCorrect: false };
+
+  // Render avatar picker
+  const pickerEl = document.getElementById('avatar-picker');
+  pickerEl.innerHTML = AVATARS.map(av =>
+    `<button type="button" class="av-opt ${av === pavatar ? 'active' : ''}" onclick="pilihAvatar('${av}', this)">${av}</button>`
+  ).join('');
+
+  function pilihAvatar(av, el) {
+    pavatar = av;
+    document.querySelectorAll('.av-opt').forEach(b => b.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  function show(id) {
+    ['view-login','view-lobby','view-play','view-feedback','view-finish'].forEach(v => {
+      document.getElementById(v).style.display = (v === id) ? (v === 'view-play' || v === 'view-feedback' ? 'flex' : 'block') : 'none';
+    });
+  }
+
+  function resetLokalKeLogin() {
+    if (playerListenerRef) {
+      playerListenerRef.off();
+      playerListenerRef = null;
+    }
+    localStorage.removeItem('tl_pid');
+    localStorage.removeItem('tl_nama');
+    localStorage.removeItem('tl_avatar');
+    localStorage.removeItem('tl_session');
+    pid = null;
+    pnama = null;
+    pavatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    psession = null;
+    currentSoal = -1;
+    sudahJawab = false;
+    feedbackShownForSoal = -1;
+    myData = { skor: 0, lastDelta: 0, lastCorrect: false };
+    document.getElementById('input-nama').value = '';
+    document.getElementById('p-skor').textContent = '0 poin';
+    document.querySelectorAll('.av-opt').forEach(b => b.classList.toggle('active', b.textContent === pavatar));
+    show('view-login');
+  }
+
+  function gabung() {
+    const nama = document.getElementById('input-nama').value.trim();
+    if (!nama) return alert('Isi nama dulu!');
+    if (!activeSession) return alert('Menunggu koneksi sesi host...');
+
+    pid = 'p_' + Date.now() + '_' + Math.floor(Math.random()*999);
+    pnama = nama;
+    psession = activeSession;
+
+    localStorage.setItem('tl_pid', pid);
+    localStorage.setItem('tl_nama', pnama);
+    localStorage.setItem('tl_avatar', pavatar);
+    localStorage.setItem('tl_session', psession);
+
+    db.ref('game/players/' + pid).set({ nama: pnama, avatar: pavatar, skor: 0, sessionId: psession });
+    mulaiPantau();
+  }
+
+  function mulaiPantau() {
+    if (!pid || !pnama || !pavatar) return show('view-login');
+    document.getElementById('lobby-avatar').textContent = pavatar;
+    document.getElementById('lobby-nama').textContent = pnama;
+    document.getElementById('p-head').textContent = `${pavatar} ${pnama}`;
+    document.getElementById('fin-avatar').textContent = pavatar;
+    show('view-lobby');
+
+    if (playerListenerRef) playerListenerRef.off();
+    playerListenerRef = db.ref('game/players/' + pid);
+    playerListenerRef.on('value', snap => {
+      if (!pid) return;
+      const val = snap.val();
+      if (!val) {
+        resetLokalKeLogin();
+        return;
+      }
+      myData = val;
+      document.getElementById('p-skor').textContent = (myData.skor || 0) + ' poin';
+    });
+  }
+
+  db.ref('game/state').on('value', snap => {
+    const st = snap.val();
+    if (!st) return;
+
+    if (st.sessionId) {
+      activeSession = st.sessionId;
+      if (pid && psession && st.sessionId !== psession) {
+        resetLokalKeLogin();
+        return;
+      }
+    }
+
+    if (!pid || !pnama || !pavatar) {
+      show('view-login');
+      return;
+    }
+
+    if (st.status === 'lobby') {
+      show('view-lobby');
+    } else if (st.status === 'playing') {
+      if (st.soalIndex !== currentSoal) {
+        currentSoal = st.soalIndex;
+        sudahJawab = false;
+      }
+      show('view-play');
+      document.getElementById('p-grid').style.display = sudahJawab ? 'none' : 'grid';
+      document.getElementById('p-locked').style.display = sudahJawab ? 'block' : 'none';
+    } else if (st.status === 'reveal') {
+      const fb = document.getElementById('view-feedback');
+      const benar = myData.lastCorrect === true && sudahJawab;
+      fb.className = 'feedback ' + (benar ? 'benar' : 'salah');
+      document.getElementById('fb-icon').textContent = benar ? '🎉' : '😢';
+      document.getElementById('fb-text').textContent = benar ? 'BENAR!' : (sudahJawab ? 'SALAH!' : 'WAKTU HABIS!');
+
+      if (feedbackShownForSoal !== st.soalIndex) {
+        feedbackShownForSoal = st.soalIndex;
+        const pool = benar ? TEKS_BENAR : TEKS_SALAH;
+        document.getElementById('fb-quote').textContent = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      document.getElementById('fb-poin').textContent = benar ? `+${myData.lastDelta || 0} poin` : '+0 poin';
+      show('view-feedback');
+    } else if (st.status === 'finished') {
+      db.ref('game/players').once('value', pSnap => {
+        const sorted = Object.entries(pSnap.val() || {})
+          .map(([id, d]) => ({ id, ...d }))
+          .sort((a, b) => (b.skor || 0) - (a.skor || 0));
+        const rank = sorted.findIndex(x => x.id === pid) + 1;
+        document.getElementById('fin-rank').textContent = rank > 0 ? `Kamu Ranking #${rank}` : 'Selesai!';
+        document.getElementById('fin-skor').textContent = `Total: ${myData.skor || 0} poin`;
+        show('view-finish');
+      });
+    }
+  });
+
+  function jawab(idx) {
+    if (sudahJawab) return;
+    sudahJawab = true;
+    document.getElementById('p-grid').style.display = 'none';
+    document.getElementById('p-locked').style.display = 'block';
+    db.ref('game/answers/' + pid).set({ pilihan: idx, timestamp: Date.now() });
+  }
+
+  if (pid && pnama && pavatar) {
+    mulaiPantau();
+  } else {
+    show('view-login');
+  }
+</script>
+</body>
+</html>
