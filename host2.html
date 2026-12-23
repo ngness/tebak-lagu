@@ -485,6 +485,9 @@
   const HURUF = ['A','B','C','D'];
   const WAKTU_SOAL = 40;
   const WAKTU_REVEAL = 7;
+  const POIN_BENAR = 500;
+  const BONUS_MAKS = 250;
+  const DETIK_BONUS_PENUH = 10; // jawab dalam 10 detik = bonus penuh
   const WAKTU_LB = 8;
   let sisaSoal = 0;
   const WAKTU_TEASER = 5;
@@ -713,8 +716,9 @@
       if (a.pilihan >= 0 && a.pilihan <= 3) counts[a.pilihan]++;
       if (a.pilihan === s.kunci && playersData[pid]) {
         const elapsed = Math.max(0, (a.timestamp - waktuMulai) / 1000);
-        const bonus = Math.round(Math.max(0, (WAKTU_SOAL - elapsed) / WAKTU_SOAL) * 500);
-        const tambah = 500 + bonus;
+        const porsi = (WAKTU_SOAL - elapsed) / (WAKTU_SOAL - DETIK_BONUS_PENUH);
+        const bonus = Math.round(Math.min(1, Math.max(0, porsi)) * BONUS_MAKS);
+        const tambah = POIN_BENAR + bonus;
         updates[`game/players/${pid}/skor`] = (playersData[pid].skor || 0) + tambah;
         updates[`game/players/${pid}/lastDelta`] = tambah;
         updates[`game/players/${pid}/lastCorrect`] = true;
@@ -722,6 +726,11 @@
         updates[`game/players/${pid}/lastDelta`] = 0;
         updates[`game/players/${pid}/lastCorrect`] = false;
       }
+    });
+    // yang tidak menjawab: hapus sisa hasil ronde sebelumnya
+    Object.keys(playersData).filter(pid => !jawaban[pid]).forEach(pid => {
+      updates[`game/players/${pid}/lastDelta`] = 0;
+      updates[`game/players/${pid}/lastCorrect`] = false;
     });
     if (Object.keys(updates).length) db.ref().update(updates);
     return counts;
