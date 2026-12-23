@@ -17,7 +17,7 @@ const DAFTAR_SOAL = [
       "Dewa 19 - Separuh Nafas",
       "Dewa 19 - Pupus",
       "Once - Risalah Hati",
-      "Dhani Band - Susah Nafas"
+      "Ahmad Band - Susah Nafas"
     ],
     kunci: 1
   },
@@ -26,7 +26,7 @@ const DAFTAR_SOAL = [
     file: "lagu/03-hari-bersamanya.mp3",
     opsi: [
       "Sheila on 7 - Kali ini Saja",
-      "Sheila majid - Radio",
+      "Sheila 67 - Radio",
       "Sheila on 7 - Tuhan Tolong",
       "Sheila on 7 - Hari Bersamanya"
     ],
@@ -37,9 +37,9 @@ const DAFTAR_SOAL = [
     file: "lagu/04-11-januari.mp3",
     opsi: [
       "Gigi - 11 Januari",
-      "Gigi - Nirwana",
-      "Gigi - Nakal",
-      "Gusi - Januari"
+      "Gigi - My Facebook",
+      "Gigi - Kaulah Hidupku",
+      "Gusi - Sebelum Januari"
     ],
     kunci: 0
   },
@@ -60,7 +60,7 @@ const DAFTAR_SOAL = [
     opsi: [
       "Kahitna - Cantik",
       "Yovie & Nuno - Semalam",
-      "Ka Risma - Diriku",
+      "Kahitna - Diriku, Dirimu dan Dirinya",
       "Kahitna - Tentang Diriku"
     ],
     kunci: 3
@@ -71,7 +71,7 @@ const DAFTAR_SOAL = [
     opsi: [
       "Melly Goeslaw - Gantung",
       "Melly Goeslaw - Bimbang",
-      "Mely Krismes - Jantung",
+      "Mely Krismes - Putus Sambung",
       "Mely Go slow - Hubungan Kita"
     ],
     kunci: 0
@@ -102,10 +102,10 @@ const DAFTAR_SOAL = [
     babak: "Soal 10 dari 30",
     file: "lagu/10-si-nyamuk-nakal.mp3",
     opsi: [
-      "Eno Lerian - Bintang Kecil",
+      "Eno Lerian - Nyamuk Yang Nakal",
       "Eno Lerian - Si Nyamuk Nakal",
-      "Eno Meriam - Udah Nakal Ngamuk",
-      "Eno bening - Digigit Nyamuk"
+      "Eno Meriam - Udah Nakal, Ngamuk",
+      "Eno Bening - Digigit Nyamuk"
     ],
     kunci: 1
   },
@@ -115,8 +115,8 @@ const DAFTAR_SOAL = [
     opsi: [
       "Peterpan - Ada Apa Denganmu",
       "Peterpan - Mungkin Nanti",
-      "Aril - Menghapus Rejimmu",
-      "Noah - Nanti"
+      "Noah - Menghapus Rejimmu",
+      "Noah - Bila Mungkin"
     ],
     kunci: 1
   },
@@ -137,8 +137,8 @@ const DAFTAR_SOAL = [
     opsi: [
       "Juicy Luicy - Tanpa Tergesa",
       "Juicy Luicy - Lantas",
-      "Bu Lusi - Sialan",
-      "Jus Leci - Kandas"
+      "Bu Lesti - Sialan",
+      "Jusi Leusi - Lantasan"
     ],
     kunci: 1
   },
@@ -148,7 +148,7 @@ const DAFTAR_SOAL = [
     opsi: [
       "Chrisye - Kala Cinta Menggoda",
       "Chrisye - Masa Sekolah",
-      "Chrisye - Menunggumu",
+      "Chrisye - Semut Merah",
       "Chrisye - Kisah Kasih di Sekolah"
     ],
     kunci: 3
@@ -190,7 +190,7 @@ const DAFTAR_SOAL = [
     babak: "Soal 18 dari 30",
     file: "lagu/18-salah.mp3",
     opsi: [
-      "Potret - Bukan Cinta Biasa",
+      "Potret - Cinta Yang Salah",
       "Melly Goeslaw - Aku Cinta Kamu",
       "Potret - Salah",
       "Melly & Band - Kamu Salah"
@@ -246,7 +246,7 @@ const DAFTAR_SOAL = [
     file: "lagu/23-SKTJCL.mp3",
     opsi: [
       "HIVI! - Remaja",
-      "HIVI! - jatuh Cinta Lagi",
+      "Ten2Five - jatuh Cinta Lagi",
       "HIVI! - Siapkah Kau Tuk Jatuh Cinta Lagi",
       "Ten2Five - Siapkah"
     ],
@@ -257,7 +257,7 @@ const DAFTAR_SOAL = [
     file: "lagu/24-love-bibeh.mp3",
     opsi: [
       "The Changcuters - London",
-      "Changcut Rangers - Love U Again",
+      "The Changcut Rangers - Love U Again",
       "The Changcuters - I Love U Bibeh",
       "The Changcuters - Racun Dunia"
     ],
@@ -270,7 +270,7 @@ const DAFTAR_SOAL = [
       "Ari Lasso - Ku Bertamu ke Rumah Barumu",
       "Ari Maneh - Aku Bisa Pulang",
       "Enau & Ari L - Sesi Potret",
-      "Ari keriting - Sesi Foto"
+      "Enau & Ari Keriting - Studio Foto"
     ],
     kunci: 2
   },
@@ -292,7 +292,7 @@ const DAFTAR_SOAL = [
       "J-Rock - Ceria",
       "J-Rock - Lepaskan Diriku",
       "J-Pop - Hari ini ku Dendangkan",
-      "Doel Sumbang - Curug Cinulang"
+      "The Rock - Berlari"
     ],
     kunci: 0
   },
@@ -311,10 +311,10 @@ const DAFTAR_SOAL = [
     babak: "Soal 29 dari 30",
     file: "lagu/29-ayah.mp3",
     opsi: [
-      "Ariel NOAH - Bila Nanti",
+      "Ariel NOAH & Serius - Bila Nanti",
       "Ariel & Candil - Ayah",
-      "NOAH - Tak Ada Yang Abadi",
-      "Peterpan - Sally Sendiri"
+      "NOAH & Candil - Tak Ada Yang Abadi",
+      "Peterpan & Seriues - Sally Sendiri"
     ],
     kunci: 1
   },
@@ -325,7 +325,7 @@ const DAFTAR_SOAL = [
       "Haddad Alwi - Ya Robbibil Mustofa",
       "Haddad Alwi & Vita - Rindu Muhammadku",
       "Sabyan & Gank - Cinta Rasul",
-      "Sulis - Salawat"
+      "Sulis & Opik - Salawat"
     ],
     kunci: 1
   }
