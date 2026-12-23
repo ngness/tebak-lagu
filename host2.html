@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>TEBAK LAGU - Bareng Keluarga</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg: #070B14;
+    --panel: rgba(17, 25, 44, 0.92);
+    --panel-2: rgba(30, 41, 59, 0.85);
+    --line: rgba(148, 163, 184, 0.22);
+    --accent: #38BDF8;
+    --gold: #FACC15;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --cA: #EF4444;
+    --cB: #3B82F6;
+    --cC: #FACC15;
+    --cD: #22C55E;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Ambient Disco & Stage Ornaments */
+  .stage-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.14), transparent 42%),
+      radial-gradient(circle at 82% 22%, rgba(250, 204, 21, 0.11), transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.12), transparent 50%);
+  }
+  .disco-rays {
+    position: absolute;
+    top: -35%;
+    left: 50%;
+    width: 130vmax;
+    height: 130vmax;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(56, 189, 248, 0.05) 0deg 10deg,
+      transparent 10deg 26deg,
+      rgba(250, 204, 21, 0.04) 26deg 34deg,
+      transparent 34deg 52deg
+    );
+    filter: blur(10px);
+    animation: spinDisco 36s linear infinite;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(48px);
+    opacity: 0.35;
+    animation: floatOrb 9s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 260px; height: 260px; background: #3B82F6; top: 10%; left: 8%; }
+  .orb-2 { width: 220px; height: 220px; background: #EF4444; bottom: 12%; right: 10%; animation-delay: -3s; }
+  .orb-3 { width: 200px; height: 200px; background: #22C55E; top: 55%; left: 15%; animation-delay: -6s; }
+  @keyframes spinDisco { to { transform: translateX(-50%) rotate(360deg); } }
+  @keyframes floatOrb { from { transform: translateY(0px) scale(1); } to { transform: translateY(-22px) scale(1.08); } }
+
+  .screen {
+    position: relative;
+    z-index: 1;
+    display: none;
+    min-height: 100vh;
+    padding: 20px 24px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+    transition: opacity .35s ease, transform .4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .screen.active {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .card {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 2px solid var(--line);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    border-radius: 20px;
+    padding: 22px 26px;
+    width: 100%;
+    max-width: 980px;
+  }
+  h1, h2 { margin: 0 0 10px; text-align: center; letter-spacing: 0.3px; }
+  h2 { color: var(--accent); font-size: 20px; }
+
+  .btn-main {
+    padding: 13px 28px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #38BDF8, #2563EB);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease;
+  }
+  .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(56, 189, 248, 0.4); }
+  .btn-main:active { transform: translateY(1px); }
+
+  .text-link {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    transition: color .2s ease;
+  }
+  .text-link:hover { color: var(--text); text-decoration: underline; }
+  .text-link.danger:hover { color: #F87171; }
+  .subtle-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+  }
+
+  /* Lobby */
+  .lobby-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; min-height: 84px; }
+  .player-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel-2); color: var(--text);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    animation: chipIn .35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes chipIn { from { transform: scale(0.7) translateY(8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+  /* Quiz */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 10px; font-weight: 800; font-size: 16px; gap: 12px; }
+  .pill { background: var(--panel-2); border: 1.5px solid var(--line); padding: 7px 14px; border-radius: 999px; color: #E2E8F0; }
+  .timer-box {
+    min-width: 60px; height: 44px; padding: 0 14px; border-radius: 12px;
+    background: rgba(56, 189, 248, 0.16); border: 2px solid var(--accent);
+    color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 900;
+    transition: background .25s ease, border-color .25s ease, transform .2s ease;
+  }
+  .timer-box.urgent { background: rgba(239, 68, 68, 0.25); border-color: #EF4444; color: #FCA5A5; transform: scale(1.06); }
+
+  .progress-wrap { width: 100%; height: 8px; background: rgba(30, 41, 59, 0.9); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #38BDF8, #818CF8); width: 100%; transition: width .95s linear; border-radius: 999px; }
+
+  /* Cover Full Width di bawah garis waktu */
+  .cover-banner {
+    position: relative;
+    width: 100%;
+    height: 170px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid var(--line);
+    background: rgba(15, 23, 42, 0.8);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover-caption {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 20px 16px 10px;
+    background: linear-gradient(to top, rgba(7, 11, 20, 0.88), rgba(7, 11, 20, 0.25), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .cover-title { font-size: 16px; font-weight: 800; color: #F8FAFC; }
+  .cover-sub { font-size: 12px; color: #CBD5E1; }
+
+  /* Baris status submit + LIVE di bawah cover */
+  .below-cover-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .submit-toast { color: var(--gold); font-weight: 700; font-size: 14px; }
+  .live-badge {
+    font-size: 12px;
+    font-weight: 900;
+    color: #38BDF8;
+    letter-spacing: 1.2px;
+    flex-shrink: 0;
+  }
+
+  .opsi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opsi {
+    padding: 16px 20px; border-radius: 14px; color: #fff; font-size: 19px; font-weight: 800;
+    display: flex; align-items: center; gap: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transition: transform .25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .opsi.A { background: var(--cA); }
+  .opsi.B { background: var(--cB); }
+  .opsi.C { background: var(--cC); color: #0F172A; }
+  .opsi.D { background: var(--cD); }
+  .opsi-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.25);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 900; flex-shrink: 0;
+  }
+
+  /* Chart / Reveal (3 detik dengan animasi kenaikan) */
+  .chart-wrap { display: flex; align-items: flex-end; justify-content: space-around; height: 250px; gap: 16px; margin: 20px 0 8px; border-bottom: 2px solid var(--line); padding: 0 20px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; transition: opacity .35s ease; }
+  .bar-val { font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+  .bar {
+    width: 100%; max-width: 104px; border-radius: 10px 10px 0 0;
+    height: 0%;
+    transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+  .bar.A { background: var(--cA); } .bar.B { background: var(--cB); } .bar.C { background: var(--cC); } .bar.D { background: var(--cD); }
+  .bar-col.dim { opacity: 0.28; }
+  .bar-col.win .bar { outline: 3px solid var(--gold); box-shadow: 0 0 24px rgba(250, 204, 21, 0.35); }
+  .bar-label { display: flex; justify-content: space-around; text-align: center; font-weight: 700; font-size: 14px; margin-top: 8px; color: #E2E8F0; }
+
+  /* Leaderboard 5 Besar */
+  .lb-list { position: relative; width: 100%; max-width: 700px; margin: 16px auto 0; height: 345px; }
+  .lb-row {
+    position: absolute; left: 0; right: 0; height: 58px;
+    background: var(--panel-2); border: 1.5px solid var(--line); border-radius: 12px;
+    display: flex; align-items: center; padding: 0 18px; gap: 14px; font-weight: 800; font-size: 17px;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), background .35s ease, border-color .35s ease;
+  }
+  .lb-row.rank-1 { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.65); }
+  .lb-rank { width: 34px; font-size: 18px; color: var(--accent); }
+  .lb-avatar { font-size: 26px; }
+  .lb-name { flex: 1; }
+  .lb-score { color: var(--gold); font-size: 19px; }
+  .lb-delta { font-size: 13px; width: 44px; text-align: right; }
+  .up { color: #22C55E; } .down { color: #EF4444; } .same { color: #94A3B8; }
+
+  /* Podium Mewah */
+  .podium-stage {
+    width: 100%; max-width: 980px;
+    background: linear-gradient(180deg, rgba(250, 204, 21, 0.08), rgba(15, 23, 42, 0.92));
+    border: 2px solid rgba(250, 204, 21, 0.35);
+    border-radius: 24px;
+    padding: 32px 24px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+  .podium-wrap { display: flex; align-items: flex-end; justify-content: center; gap: 18px; margin-top: 24px; flex-wrap: wrap; }
+  .podium-slot {
+    position: relative;
+    text-align: center;
+    border-radius: 18px 18px 10px 10px;
+    padding: 20px 16px;
+    width: 220px;
+    overflow: hidden;
+    animation: podiumRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+  .podium-slot::after {
+    content: "";
+    position: absolute;
+    top: -60%; left: -60%;
+    width: 220%; height: 220%;
+    background: linear-gradient(45deg, transparent 42%, rgba(255, 255, 255, 0.16) 50%, transparent 58%);
+    animation: shineSweep 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shineSweep { 0%, 65% { transform: translateX(-35%) translateY(-35%); } 100% { transform: translateX(35%) translateY(35%); } }
+  @keyframes podiumRise { from { transform: translateY(70px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .podium-title {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    background: rgba(15, 23, 42, 0.55);
+    color: #FDE047;
+  }
+  .podium-slot .av { font-size: 56px; line-height: 1.1; }
+  .podium-slot .nm { font-size: 20px; font-weight: 900; margin: 8px 0 4px; }
+  .podium-slot .sc { font-size: 16px; font-weight: 800; }
+
+  .p-1 {
+    height: 280px;
+    background: linear-gradient(165deg, #FACC15 0%, #CA8A04 55%, #713F12 100%);
+    color: #0F172A;
+    border: 2px solid #FEF08A;
+  }
+  .p-1 .sc { color: #0F172A; }
+  .p-2 {
+    height: 225px;
+    background: linear-gradient(165deg, #E2E8F0 0%, #64748B 60%, #334155 100%);
+    color: #0F172A;
+    border: 2px solid #F8FAFC;
+  }
+  .p-2 .podium-title { color: #E2E8F0; }
+  .p-2 .sc { color: #F8FAFC; }
+  .p-3 {
+    height: 195px;
+    background: linear-gradient(165deg, #FDBA74 0%, #C2410C 60%, #7C2D12 100%);
+    color: #FFF7ED;
+    border: 2px solid #FED7AA;
+  }
+  .p-3 .sc { color: #FFEDD5; }
+
+  .runners-small { display: flex; gap: 14px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .runner-card {
+    background: rgba(30, 41, 59, 0.75); border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; color: #CBD5E1;
+  }
+  /* Splash antar sesi: kartu yang sama dengan layar lain */
+  #splash { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: rgba(7, 11, 20, 0.88); backdrop-filter: blur(8px); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+  #splash.show { opacity: 1; visibility: visible; }
+  .sp-card { max-width: 440px; text-align: center; transform: translateY(12px) scale(0.99); transition: transform .4s cubic-bezier(0.22, 1, 0.36, 1); }
+  #splash.show .sp-card { transform: none; }
+  .sp-icon { font-size: 40px; margin-bottom: 6px; }
+  .sp-sub { color: var(--muted); font-size: 14px; }
+  .sp-count { display: flex; justify-content: center; margin-top: 14px; }
+  .sp-count:empty { display: none; }
+  .sp-count span { animation: chipIn .35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* Penanda jawaban benar: memakai gaya kotak opsi + sorotan emas */
+  .rev-stat { text-align: center; color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .tag-benar { margin-bottom: 6px; padding: 3px 10px; font-size: 12px; color: var(--gold); border-color: rgba(250, 204, 21, 0.65); }
+  .lbl { flex: 1; margin: 0 4px; padding: 7px 8px; border-radius: 10px; border: 1.5px solid transparent; }
+  .lbl.win { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.65); }
+  .lbl.dim { color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="stage-bg">
+  <div class="disco-rays"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<canvas id="confetti-canvas"></canvas>
+<div id="splash" role="status">
+  <div class="card sp-card">
+    <div class="sp-icon" id="sp-icon"></div>
+    <h2 id="sp-title"></h2>
+    <div class="sp-sub" id="sp-sub"></div>
+    <div class="sp-count" id="sp-count"></div>
+  </div>
+</div>
+
+<!-- 1. LOBBY -->
+<div id="screen-lobby" class="screen active">
+  <div class="card" style="text-align:center;">
+    <h1>🎵 TEBAK LAGU - Bareng Keluarga</h1>
+    <p style="color:#94A3B8;font-size:17px;margin:0 0 8px;">Total Pemain: <strong id="lobby-count" style="color:#38BDF8;font-size:22px;">0</strong></p>
+    <div class="lobby-grid" id="lobby-list">
+      <span style="color:#64748B;">Menunggu peserta scan & bergabung...</span>
+    </div>
+    <div style="margin-top:16px;">
+      <button class="btn-main" onclick="mulaiGame()">Mulai Main</button>
+    </div>
+    <div class="subtle-footer" style="justify-content:flex-end;margin-top:20px;">
+      <button class="text-link danger" onclick="resetGame()">Ulang dari Awal</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. QUIZ (40 dtk) -->
+<div id="screen-quiz" class="screen">
+  <div class="card">
+    <div class="top-bar">
+      <span class="pill" id="q-info">Soal 1 / 30</span>
+      <div class="timer-box" id="q-timer">40</div>
+      <span class="pill" id="q-answered">Sudah jawab: 0 / 0</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="q-progress"></div></div>
+
+    <div class="cover-banner">
+      <img id="q-cover" class="cover-img" src="cover/01.jpeg" alt="Sampul soal" onerror="this.style.display='none'">
+      <div class="cover-caption">
+        <div>
+          <div class="cover-title" id="q-babak">Soal 1 dari 30</div>
+          <div class="cover-sub">Dengarkan potongan lagunya & pilih jawaban di HP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="below-cover-bar">
+      <span class="submit-toast" id="q-toast">Menunggu jawaban peserta...</span>
+      <span class="live-badge">LANGSUNG</span>
+    </div>
+
+    <div class="opsi-grid" id="q-opsi"></div>
+
+    <div class="subtle-footer">
+      <button class="text-link" onclick="skipToReveal()">Buka jawaban sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. REVEAL & CHART (3 dtk) -->
+<div id="screen-reveal" class="screen">
+  <div class="card">
+    <h2>Hasil Jawaban</h2>
+    <div class="rev-stat" id="rev-stat"></div>
+    <div class="chart-wrap" id="rev-chart"></div>
+    <div class="bar-label" id="rev-labels"></div>
+    <p style="text-align:center;color:#94A3B8;margin-top:14px;font-size:14px;">Papan skor dalam <strong id="rev-timer" style="color:#FACC15;">7</strong> detik...</p>
+  </div>
+</div>
+
+<!-- 4. LEADERBOARD SEMENTARA (5 dtk) -->
+<div id="screen-lb" class="screen">
+  <div class="card">
+    <h2>🏆 5 Besar Sementara</h2>
+    <div class="lb-list" id="lb-list"></div>
+    <p style="text-align:center;color:#94A3B8;margin-top:10px;font-size:14px;">Soal berikutnya dalam <strong id="lb-timer" style="color:#FACC15;">8</strong> detik...</p>
+    <div class="subtle-footer" style="justify-content:flex-end;">
+      <button class="text-link" onclick="nextSongBypass()">Lagu berikutnya ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. TEASER 4 & 5 (5 dtk) -->
+<div id="screen-teaser" class="screen">
+  <div class="card" style="text-align:center;">
+    <h1>Sebelum Juara Diumumkan...</h1>
+    <p style="color:#94A3B8;font-size:16px;">Posisi 4 & 5</p>
+    <div id="teaser-list" style="display:flex;gap:14px;justify-content:center;margin:22px 0;flex-wrap:wrap;"></div>
+    <p style="color:#38BDF8;font-weight:700;font-size:18px;">Menuju 3 Besar dalam <span id="teaser-timer" style="color:#FACC15;">5</span>...</p>
+  </div>
+</div>
+
+<!-- 6. PODIUM AKHIR (3 Besar + Confetti) -->
+<div id="screen-podium" class="screen">
+  <div class="podium-stage">
+    <h1 style="font-size:34px;">✨ Para Juara Tebak Lagu ✨</h1>
+    <div class="podium-wrap" id="podium-wrap"></div>
+    <div class="runners-small" id="runners-small"></div>
+    <div class="subtle-footer" style="justify-content:flex-end;margin-top:22px;">
+      <button class="text-link danger" onclick="resetGame()">Main lagi dari awal</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio-player"></audio>
+<script src="config.js"></script>
+<script src="soal.js"></script>
+<script>
+  const HURUF = ['A','B','C','D'];
+  const WAKTU_SOAL = 40;
+  const WAKTU_REVEAL = 7;
+  const WAKTU_LB = 8;
+  let sisaSoal = 0;
+  const WAKTU_TEASER = 5;
+
+  let sessionId = 'sess_' + Date.now();
+  let indexSoal = 0;
+  let interval = null;
+  let waktuMulai = 0;
+  let playersData = {};
+  let prevRanks = {};
+  let lastAnswers = {};
+  let knownSubmitIds = new Set();
+  let skorSudahDihitung = false;
+
+  const stateRef = db.ref('game/state');
+  const playersRef = db.ref('game/players');
+  const answersRef = db.ref('game/answers');
+  const audio = document.getElementById('audio-player');
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx;
+  function beep(freq = 600, dur = 0.08, type = 'sine', vol = 0.14) {
+    if (!actx) actx = new AudioCtx();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  }
+  function fanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => beep(f, 0.28, 'triangle', 0.2), i * 165));
+  }
+
+  // Efek suara: pakai file di folder sfx/, kalau tidak ada pakai nada bawaan
+  const VOLUME_SFX = 0.5;
+  const NADA = { yeay: [659, 784, 1047], aww: [392, 330, 262], tepuk: [523, 659, 523, 784] };
+  const SFX = {};
+  Object.keys(NADA).forEach(n => { SFX[n] = new Audio(`sfx/${n}.mp3`); SFX[n].preload = 'auto'; });
+  function stopSfx() {
+    Object.values(SFX).forEach(a => { a.pause(); a.currentTime = 0; });
+  }
+  function bunyi(nama) {
+    stopSfx();
+    SFX[nama].volume = VOLUME_SFX;
+    SFX[nama].play().catch(() => NADA[nama].forEach((f, i) => setTimeout(() => beep(f, 0.22, 'triangle', 0.09), i * 140)));
+  }
+
+  // Kalimat pembuka tiap soal, bergantian. Bebas diubah/ditambah.
+  const INTRO = [
+    'Pasang kuping, jangan ngelamun!',
+    'Kupingnya siap? Gas!',
+    'Ayo, lagu apa nih?',
+    'Jangan sampai keduluan!',
+    'Yang ngaku anak 90-an, merapat!',
+    'Awas, jangan nyontek tetangga!',
+    'Jempol siap, kuping siaga!',
+    'Yang ini pasti tahu, dong?',
+    'Boleh nyanyi, jangan bocorin!',
+    'Fokus! Ngemilnya nanti dulu.'
+  ];
+
+  let alur = 0;
+  const tunggu = ms => new Promise(r => setTimeout(r, ms));
+  // Tampilkan splash; hasilnya false kalau sudah disusul perpindahan lain
+  async function splash(icon, title, sub, { ms = 2200, hitung = false } = {}) {
+    const no = ++alur;
+    if (document.activeElement) document.activeElement.blur();
+    const el = document.getElementById('splash');
+    document.getElementById('sp-icon').textContent = icon;
+    document.getElementById('sp-title').textContent = title;
+    document.getElementById('sp-sub').textContent = sub;
+    const count = document.getElementById('sp-count');
+    count.textContent = '';
+    el.classList.add('show');
+    await tunggu(ms);
+    if (hitung) for (const n of [3, 2, 1]) {
+      if (no !== alur) return false;
+      count.innerHTML = `<span class="timer-box">${n}</span>`;
+      await tunggu(800);
+    }
+    return no === alur;
+  }
+  const tutupSplash = () => document.getElementById('splash').classList.remove('show');
+  const aman = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  // Urutan acak: soal 1 tetap pembuka, 2 soal terakhir tetap penutup.
+  // Lagu anak & Korea disebar di tengah dan tidak berurutan.
+  const ANAK_KOREA = ['kill-this-love', 'nyamuk', 'cupid', 'libur', 'lemontang', 'sikomo', 'super-shy'];
+  let urutan = DAFTAR_SOAL.map((_, i) => i);
+  function acakUrutan() {
+    const n = DAFTAR_SOAL.length;
+    const khusus = i => ANAK_KOREA.some(k => DAFTAR_SOAL[i].file.includes(k));
+    for (let coba = 0; coba < 20000; coba++) {
+      const cari = nama => DAFTAR_SOAL.findIndex(q => q.file.includes(nama));
+      const pembuka = cari('-sialan.'), penutup = [cari('-ayah.'), cari('-rindu-muhammadku.')];
+      const tengah = DAFTAR_SOAL.map((_, i) => i).filter(i => i !== pembuka && !penutup.includes(i));
+      for (let i = tengah.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tengah[i], tengah[j]] = [tengah[j], tengah[i]];
+      }
+      const hasil = [pembuka, ...tengah, ...penutup];
+      const ok = hasil.every((q, pos) => !khusus(q) || (pos >= 5 && pos <= n - 7 && !khusus(hasil[pos - 1])));
+      if (ok || coba === 19999) { urutan = hasil; return; }
+    }
+  }
+
+  function getCoverPath(idx) {
+    // lagu/31-judul.mp3 -> cover/31.jpeg
+    const num = DAFTAR_SOAL[idx].file.match(/(\d+)-[^/]*$/)[1];
+    return `cover/${num}.jpeg`;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function updateSubmitCounter() {
+    const totalPemain = Object.keys(playersData).length;
+    const totalSubmit = Object.keys(lastAnswers).length;
+    document.getElementById('q-answered').textContent = `Sudah jawab: ${totalSubmit} / ${totalPemain}`;
+  }
+
+  function renderLobby() {
+    const list = Object.values(playersData || {});
+    document.getElementById('lobby-count').textContent = list.length;
+    const grid = document.getElementById('lobby-list');
+    if (list.length === 0) {
+      grid.innerHTML = '<span style="color:#64748B;">Menunggu peserta scan & bergabung...</span>';
+    } else {
+      grid.innerHTML = list.map(p => `<div class="player-chip"><span>${p.avatar || '😎'}</span><span>${aman(p.nama)}</span></div>`).join('');
+    }
+    updateSubmitCounter();
+  }
+
+  playersRef.on('value', snap => {
+    playersData = snap.val() || {};
+    renderLobby();
+  });
+
+  answersRef.on('value', snap => {
+    lastAnswers = snap.val() || {};
+    updateSubmitCounter();
+
+    const toastEl = document.getElementById('q-toast');
+    const keys = Object.keys(lastAnswers);
+    keys.forEach(pid => {
+      if (!knownSubmitIds.has(pid)) {
+        knownSubmitIds.add(pid);
+        const namaPemain = (playersData[pid] && playersData[pid].nama) ? playersData[pid].nama : 'Peserta';
+        toastEl.textContent = `⚡ ${namaPemain} sudah jawab!`;
+        beep(740, 0.06, 'sine', 0.1);
+      }
+    });
+  });
+
+  function mulaiGame() {
+    if (!actx) actx = new AudioCtx();
+    indexSoal = 0;
+    prevRanks = {};
+    acakUrutan();
+    mulaiSoal();
+  }
+
+  async function mulaiSoal() {
+    clearInterval(interval);
+    stopSfx(); // jangan menimpa lagu soal berikutnya
+    audio.pause();
+    if (!await splash('🎧', `Soal ${indexSoal + 1}`, INTRO[indexSoal % INTRO.length], { ms: 1200, hitung: true })) return;
+    skorSudahDihitung = false;
+    knownSubmitIds = new Set();
+    lastAnswers = {};
+
+    const s = DAFTAR_SOAL[urutan[indexSoal]];
+    showScreen('screen-quiz');
+    document.getElementById('q-info').textContent = `Soal ${indexSoal + 1} / ${DAFTAR_SOAL.length}`;
+    document.getElementById('q-babak').textContent = `Soal ${indexSoal + 1} dari ${DAFTAR_SOAL.length}`;
+    document.getElementById('q-toast').textContent = 'Menunggu jawaban peserta...';
+    updateSubmitCounter();
+
+    const coverEl = document.getElementById('q-cover');
+    coverEl.style.display = 'block';
+    coverEl.src = getCoverPath(urutan[indexSoal]);
+
+    document.getElementById('q-opsi').innerHTML = s.opsi.map((t, i) =>
+      `<div class="opsi ${HURUF[i]}"><span class="opsi-badge">${HURUF[i]}</span><span>${t}</span></div>`
+    ).join('');
+
+    answersRef.remove();
+    audio.src = s.file;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+    tutupSplash();
+
+    sisaSoal = WAKTU_SOAL;
+    waktuMulai = Date.now();
+    const timerEl = document.getElementById('q-timer');
+    const progEl = document.getElementById('q-progress');
+    timerEl.textContent = sisaSoal;
+    timerEl.classList.remove('urgent');
+    progEl.style.width = '100%';
+
+    stateRef.set({ status: 'playing', soalIndex: urutan[indexSoal], nomor: indexSoal + 1, totalSoal: DAFTAR_SOAL.length, sessionId: sessionId });
+
+    interval = setInterval(() => {
+      sisaSoal--;
+      timerEl.textContent = sisaSoal;
+      progEl.style.width = (sisaSoal / WAKTU_SOAL * 100) + '%';
+      if (sisaSoal <= 5 && sisaSoal > 0) {
+        timerEl.classList.add('urgent');
+        beep(880, 0.08, 'square', 0.08);
+      }
+      if (sisaSoal <= 0) skipToReveal();
+    }, 1000);
+  }
+
+  function hitungSkorSekali(jawaban = lastAnswers) {
+    if (skorSudahDihitung) return;
+    skorSudahDihitung = true;
+
+    const s = DAFTAR_SOAL[urutan[indexSoal]];
+    const counts = [0, 0, 0, 0];
+    const updates = {};
+
+    Object.keys(jawaban).forEach(pid => {
+      const a = jawaban[pid];
+      if (a.pilihan >= 0 && a.pilihan <= 3) counts[a.pilihan]++;
+      if (a.pilihan === s.kunci && playersData[pid]) {
+        const elapsed = Math.max(0, (a.timestamp - waktuMulai) / 1000);
+        const bonus = Math.round(Math.max(0, (WAKTU_SOAL - elapsed) / WAKTU_SOAL) * 500);
+        const tambah = 500 + bonus;
+        updates[`game/players/${pid}/skor`] = (playersData[pid].skor || 0) + tambah;
+        updates[`game/players/${pid}/lastDelta`] = tambah;
+        updates[`game/players/${pid}/lastCorrect`] = true;
+      } else if (playersData[pid]) {
+        updates[`game/players/${pid}/lastDelta`] = 0;
+        updates[`game/players/${pid}/lastCorrect`] = false;
+      }
+    });
+    if (Object.keys(updates).length) db.ref().update(updates);
+    return counts;
+  }
+
+  async function skipToReveal() {
+    clearInterval(interval);
+    sisaSoal = 0;
+    audio.pause();
+    const jawaban = { ...lastAnswers }; // jawaban telat tidak dihitung
+    const s = DAFTAR_SOAL[urutan[indexSoal]];
+    if (!await splash('🥁', 'Jawabannya adalah...', 'Waktu menjawab selesai')) return;
+    const counts = hitungSkorSekali(jawaban) || [0, 0, 0, 0];
+
+    stateRef.set({ status: 'reveal', soalIndex: urutan[indexSoal], nomor: indexSoal + 1, kunci: s.kunci, sessionId: sessionId });
+
+    showScreen('screen-reveal');
+    const maxVal = Math.max(1, ...counts);
+    document.getElementById('rev-stat').textContent = counts[s.kunci] ? `${counts[s.kunci]} orang menjawab benar 🎉` : 'Belum ada yang benar 😅';
+    tutupSplash();
+    bunyi(counts[s.kunci] ? 'yeay' : 'aww');
+
+    document.getElementById('rev-chart').innerHTML = counts.map((c, i) => {
+      const targetPct = Math.round((c / maxVal) * 80 + (c > 0 ? 8 : 3));
+      return `
+        <div class="bar-col ${i === s.kunci ? 'win' : 'dim'}">
+          ${i === s.kunci ? '<div class="pill tag-benar">✓ Benar</div>' : ''}
+          <div class="bar-val">${c}</div>
+          <div class="bar ${HURUF[i]}" data-target="${targetPct}" style="height:0%"></div>
+        </div>`;
+    }).join('');
+
+    document.getElementById('rev-labels').innerHTML = s.opsi.map((t, i) =>
+      `<div class="lbl ${i === s.kunci ? 'win' : 'dim'}">${HURUF[i]}. ${t}</div>`).join('');
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.querySelectorAll('#rev-chart .bar').forEach(b => {
+          b.style.height = b.getAttribute('data-target') + '%';
+        });
+      }, 60);
+    });
+
+    let sisa = WAKTU_REVEAL;
+    document.getElementById('rev-timer').textContent = sisa;
+    interval = setInterval(() => {
+      sisa--;
+      document.getElementById('rev-timer').textContent = sisa;
+      if (sisa <= 0) {
+        clearInterval(interval);
+        if (indexSoal >= DAFTAR_SOAL.length - 1) mulaiTeaser();
+        else tampilkanLeaderboard();
+      }
+    }, 1000);
+  }
+
+  function nextSongBypass() {
+    clearInterval(interval);
+    audio.pause();
+    hitungSkorSekali();
+    if (indexSoal < DAFTAR_SOAL.length - 1) {
+      indexSoal++;
+      mulaiSoal();
+    } else {
+      mulaiTeaser();
+    }
+  }
+
+  async function tampilkanLeaderboard() {
+    if (!await splash('🏆', 'Papan Skor', 'Siapa yang naik, siapa yang turun?')) return;
+    tutupSplash();
+    showScreen('screen-lb');
+    bunyi('tepuk');
+    stateRef.set({ status: 'leaderboard', soalIndex: urutan[indexSoal], nomor: indexSoal + 1, sessionId: sessionId });
+
+    const sorted = Object.entries(playersData)
+      .map(([id, p]) => ({ id, ...p }))
+      .sort((a, b) => (b.skor || 0) - (a.skor || 0));
+
+    const container = document.getElementById('lb-list');
+    const top5 = sorted.slice(0, 5);
+    container.innerHTML = '';
+
+    top5.forEach((p, newIdx) => {
+      const oldIdx = (prevRanks[p.id] !== undefined) ? prevRanks[p.id] : newIdx;
+      const diff = oldIdx - newIdx;
+      const deltaTxt = prevRanks[p.id] === undefined ? '' : (diff > 0 ? `<span class="up">▲${diff}</span>` : diff < 0 ? `<span class="down">▼${Math.abs(diff)}</span>` : `<span class="same">-</span>`);
+      const row = document.createElement('div');
+      row.className = `lb-row ${newIdx === 0 ? 'rank-1' : ''}`;
+      row.style.transform = `translateY(${Math.min(oldIdx, 4) * 68}px)`;
+      row.innerHTML = `<div class="lb-rank">#${newIdx + 1}</div><div class="lb-avatar">${p.avatar || '😎'}</div><div class="lb-name">${aman(p.nama)}</div><div class="lb-score">${p.skor || 0}</div><div class="lb-delta">${deltaTxt}</div>`;
+      container.appendChild(row);
+      setTimeout(() => { row.style.transform = `translateY(${newIdx * 68}px)`; }, 120);
+    });
+
+    sorted.forEach((p, i) => prevRanks[p.id] = i);
+
+    let sisa = WAKTU_LB;
+    document.getElementById('lb-timer').textContent = sisa;
+    interval = setInterval(() => {
+      sisa--;
+      document.getElementById('lb-timer').textContent = sisa;
+      if (sisa <= 0) {
+        clearInterval(interval);
+        indexSoal++;
+        mulaiSoal();
+      }
+    }, 1000);
+  }
+
+  async function mulaiTeaser() {
+    clearInterval(interval);
+    if (!await splash('🔥', 'Semua soal selesai!', 'Saatnya pengumuman juara', { ms: 2800 })) return;
+    tutupSplash();
+    const sorted = Object.entries(playersData)
+      .map(([id, p]) => ({ id, ...p }))
+      .sort((a, b) => (b.skor || 0) - (a.skor || 0));
+
+    showScreen('screen-teaser');
+    stateRef.set({ status: 'finished', sessionId: sessionId });
+    const r4 = sorted[3], r5 = sorted[4];
+    document.getElementById('teaser-list').innerHTML = [r4, r5].map((p, i) =>
+      p ? `<div class="runner-card" style="font-size:18px;padding:14px 22px;border-color:rgba(56,189,248,0.45);"><span>#${i+4}</span><span style="font-size:28px;">${p.avatar || '😎'}</span><span>${aman(p.nama)} (${p.skor||0})</span></div>` : ''
+    ).join('');
+
+    let sisa = WAKTU_TEASER;
+    document.getElementById('teaser-timer').textContent = sisa;
+    interval = setInterval(() => {
+      sisa--;
+      document.getElementById('teaser-timer').textContent = sisa;
+      if (sisa <= 0) {
+        clearInterval(interval);
+        tampilkanPodium(sorted);
+      }
+    }, 1000);
+  }
+
+  async function tampilkanPodium(sorted) {
+    if (!await splash('👑', 'Dan juaranya...', '3 besar keluarga kita', { ms: 2600 })) return;
+    tutupSplash();
+    showScreen('screen-podium');
+    fanfare();
+    startConfetti();
+    const p1 = sorted[0], p2 = sorted[1], p3 = sorted[2];
+    const order = [
+      { d: p2, cls: 'p-2', r: '🥈 #2', gelar: 'Si Pecinta Musik' },
+      { d: p1, cls: 'p-1', r: '👑 #1', gelar: 'Sang Juara' },
+      { d: p3, cls: 'p-3', r: '🥉 #3', gelar: 'Kalcer Sejati' }
+    ];
+    document.getElementById('podium-wrap').innerHTML = order.map(o =>
+      o.d ? `
+        <div class="podium-slot ${o.cls}">
+          <div style="font-weight:900;font-size:17px;">${o.r}</div>
+          <div class="podium-title">${o.gelar}</div>
+          <div class="av">${o.d.avatar || '😎'}</div>
+          <div class="nm">${aman(o.d.nama)}</div>
+          <div class="sc">${o.d.skor || 0} poin</div>
+        </div>` : ''
+    ).join('');
+
+    const r4 = sorted[3], r5 = sorted[4];
+    document.getElementById('runners-small').innerHTML = [r4, r5].map((p, i) =>
+      p ? `<div class="runner-card"><span>#${i+4}</span><span>${p.avatar || '😎'}</span><span>${aman(p.nama)} (${p.skor||0})</span></div>` : ''
+    ).join('');
+  }
+
+  async function resetGame() {
+    if (!confirm('Hapus semua pemain dan mulai dari awal?')) return;
+    clearInterval(interval);
+    audio.pause();
+
+    sessionId = 'sess_' + Date.now();
+    prevRanks = {};
+    knownSubmitIds = new Set();
+    lastAnswers = {};
+    playersData = {};
+    renderLobby();
+    showScreen('screen-lobby');
+
+    try {
+      await db.ref().update({
+        'game/players': null,
+        'game/answers': null,
+        'game/state': { status: 'lobby', soalIndex: 0, sessionId: sessionId }
+      });
+    } catch (err) {
+      console.error('Gagal reset di Firebase:', err);
+    }
+  }
+
+  function startConfetti() {
+    const c = document.getElementById('confetti-canvas');
+    const ctx = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    const pieces = Array.from({ length: 160 }, () => ({
+      x: Math.random() * c.width, y: Math.random() * -c.height,
+      w: 8 + Math.random() * 6, h: 6 + Math.random() * 6,
+      col: ['#EF4444','#3B82F6','#FACC15','#22C55E','#38BDF8','#E879F9'][Math.floor(Math.random()*6)],
+      vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 2.2
+    }));
+    let frames = 0;
+    function draw() {
+      ctx.clearRect(0,0,c.width,c.height);
+      pieces.forEach(p => {
+        p.y += p.vy; p.x += p.vx;
+        if (p.y > c.height) p.y = -20;
+        ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.w, p.h);
+      });
+      if (++frames < 480) requestAnimationFrame(draw);
+      else ctx.clearRect(0,0,c.width,c.height);
+    }
+    draw();
+  }
+
+  stateRef.once('value', snap => {
+    const cur = snap.val();
+    if (cur && cur.sessionId) {
+      sessionId = cur.sessionId;
+    } else {
+      stateRef.set({ status: 'lobby', soalIndex: 0, sessionId: sessionId });
+    }
+  });
+</script>
+</body>
+</html>
