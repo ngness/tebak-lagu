@@ -1,6 +1,6 @@
 const DAFTAR_SOAL = [
   {
-    babak: "Soal 1 dari 30",
+    babak: "Soal 1 dari 35",
     file: "lagu/01-sialan.mp3",
     opsi: [
       "Juicy Luicy - Lantas",
@@ -11,7 +11,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 2 dari 30",
+    babak: "Soal 2 dari 35",
     file: "lagu/02-pupus.mp3",
     opsi: [
       "Dewa 19 - Separuh Nafas",
@@ -22,7 +22,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 3 dari 30",
+    babak: "Soal 3 dari 35",
     file: "lagu/03-hari-bersamanya.mp3",
     opsi: [
       "Sheila on 7 - Kali ini Saja",
@@ -33,7 +33,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 4 dari 30",
+    babak: "Soal 4 dari 35",
     file: "lagu/04-11-januari.mp3",
     opsi: [
       "Gigi - 11 Januari",
@@ -44,7 +44,7 @@ const DAFTAR_SOAL = [
     kunci: 0
   },
   {
-    babak: "Soal 5 dari 30",
+    babak: "Soal 5 dari 35",
     file: "lagu/05-dealopa.mp3",
     opsi: [
       "Dewa 19 - Kau Seperti",
@@ -55,7 +55,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 6 dari 30",
+    babak: "Soal 6 dari 35",
     file: "lagu/06-tentang-diriku.mp3",
     opsi: [
       "Kahitna - Cantik",
@@ -66,7 +66,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 7 dari 30",
+    babak: "Soal 7 dari 35",
     file: "lagu/07-gantung.mp3",
     opsi: [
       "Melly Goeslaw - Gantung",
@@ -77,7 +77,7 @@ const DAFTAR_SOAL = [
     kunci: 0
   },
   {
-    babak: "Soal 8 dari 30",
+    babak: "Soal 8 dari 35",
     file: "lagu/08-kill-this-love.mp3",
     opsi: [
       "Black Pink - DDU-DU DDU-DU",
@@ -88,7 +88,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 9 dari 30",
+    babak: "Soal 9 dari 35",
     file: "lagu/09-sobat.mp3",
     opsi: [
       "Padi - Mahadewi",
@@ -99,7 +99,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 10 dari 30",
+    babak: "Soal 10 dari 35",
     file: "lagu/10-si-nyamuk-nakal.mp3",
     opsi: [
       "Eno Lerian - Nyamuk Yang Nakal",
@@ -110,7 +110,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 11 dari 30",
+    babak: "Soal 11 dari 35",
     file: "lagu/11-mungkin-nanti.mp3",
     opsi: [
       "Peterpan - Ada Apa Denganmu",
@@ -121,7 +121,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 12 dari 30",
+    babak: "Soal 12 dari 35",
     file: "lagu/12-cupid.mp3",
     opsi: [
       "Fifty Fifty - Barbie Dreams",
@@ -132,7 +132,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 13 dari 30",
+    babak: "Soal 13 dari 35",
     file: "lagu/13-lantas.mp3",
     opsi: [
       "Juicy Luicy - Tanpa Tergesa",
@@ -143,7 +143,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 14 dari 30",
+    babak: "Soal 14 dari 35",
     file: "lagu/14-kisah-kasih-di-sekolah.mp3",
     opsi: [
       "Chrisye - Kala Cinta Menggoda",
@@ -154,7 +154,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 15 dari 30",
+    babak: "Soal 15 dari 35",
     file: "lagu/15-libur-telah-tiba.mp3",
     opsi: [
       "Tasya - Anak Gembala",
@@ -165,7 +165,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 16 dari 30",
+    babak: "Soal 16 dari 35",
     file: "lagu/16-ancur.mp3",
     opsi: [
       "Iwan Fals - Bento",
@@ -176,7 +176,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 17 dari 30",
+    babak: "Soal 17 dari 35",
     file: "lagu/17-lemontang.mp3",
     opsi: [
       "ILLIT - Magnetic",
@@ -187,7 +187,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 18 dari 30",
+    babak: "Soal 18 dari 35",
     file: "lagu/18-salah.mp3",
     opsi: [
       "Potret - Cinta Yang Salah",
@@ -198,7 +198,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 19 dari 30",
+    babak: "Soal 19 dari 35",
     file: "lagu/19-sikomo-lewat.mp3",
     opsi: [
       "Melisa & Si Komo - Si Komo Lewat (Macet)",
@@ -209,7 +209,7 @@ const DAFTAR_SOAL = [
     kunci: 0
   },
   {
-    babak: "Soal 20 dari 30",
+    babak: "Soal 20 dari 35",
     file: "lagu/20-baby-doll.mp3",
     opsi: [
       "Utopia - Hujan",
@@ -220,7 +220,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 21 dari 30",
+    babak: "Soal 21 dari 35",
     file: "lagu/21-super-shy.mp3",
     opsi: [
       "NewBeans - Ditto",
@@ -231,7 +231,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 22 dari 30",
+    babak: "Soal 22 dari 35",
     file: "lagu/22-berita-kepada-kawan.mp3",
     opsi: [
       "Ebiet G. Ade - Perjalanan Ini",
@@ -242,7 +242,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 23 dari 30",
+    babak: "Soal 23 dari 35",
     file: "lagu/23-SKTJCL.mp3",
     opsi: [
       "HIVI! - Remaja",
@@ -253,7 +253,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 24 dari 30",
+    babak: "Soal 24 dari 35",
     file: "lagu/24-love-bibeh.mp3",
     opsi: [
       "The Changcuters - London",
@@ -264,7 +264,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 25 dari 30",
+    babak: "Soal 25 dari 35",
     file: "lagu/25-sesi-potret.mp3",
     opsi: [
       "Ari Lasso - Ku Bertamu ke Rumah Barumu",
@@ -275,7 +275,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 26 dari 30",
+    babak: "Soal 26 dari 35",
     file: "lagu/26-teh-hijau.mp3",
     opsi: [
       "Tulus - Hati-Hati di Jalan",
@@ -286,7 +286,7 @@ const DAFTAR_SOAL = [
     kunci: 3
   },
   {
-    babak: "Soal 27 dari 30",
+    babak: "Soal 27 dari 35",
     file: "lagu/27-ceria.mp3",
     opsi: [
       "J-Rock - Ceria",
@@ -297,7 +297,7 @@ const DAFTAR_SOAL = [
     kunci: 0
   },
   {
-    babak: "Soal 28 dari 30",
+    babak: "Soal 28 dari 35",
     file: "lagu/28-iqro.mp3",
     opsi: [
       "Raim Laode - Bintang-Bintang",
@@ -308,7 +308,7 @@ const DAFTAR_SOAL = [
     kunci: 2
   },
   {
-    babak: "Soal 29 dari 30",
+    babak: "Soal 29 dari 35",
     file: "lagu/29-ayah.mp3",
     opsi: [
       "Ariel NOAH & Serius - Bila Nanti",
@@ -319,7 +319,7 @@ const DAFTAR_SOAL = [
     kunci: 1
   },
   {
-    babak: "Soal 30 dari 30",
+    babak: "Soal 30 dari 35",
     file: "lagu/30-rindu-muhammadku.mp3",
     opsi: [
       "Haddad Alwi - Ya Robbibil Mustofa",
@@ -328,5 +328,60 @@ const DAFTAR_SOAL = [
       "Sulis & Opik - Salawat"
     ],
     kunci: 1
+  },
+  {
+    babak: "Soal 31 dari 35",
+    file: "lagu/31-A-Thousand-Miles.mp3",
+    opsi: [
+      "Vanessa Carlton - A Thousand Miles",
+      "Miles Dorales - Everywhere",
+      "Michele Carteen - All Miles is You",
+      "Billie Angel - A Thousand Smiles"
+    ],
+    kunci: 0
+  },
+  {
+    babak: "Soal 32 dari 35",
+    file: "lagu/32-Goodbye.mp3",
+    opsi: [
+      "Air Supply - Without You",
+      "Creed - Cannot Leaving You",
+      "Air Supply - Goodbye",
+      "Old Time Berries - See U Goodbye"
+    ],
+    kunci: 2
+  },
+  {
+    babak: "Soal 33 dari 35",
+    file: "lagu/33-teteh.mp3",
+    opsi: [
+      "Doel Sumbang - Ema",
+      "Doel Sumbang - Teteh",
+      "Darso - Kabogoh Jauh",
+      "Doel Sumbing - Manehna"
+    ],
+    kunci: 1
+  },
+  {
+    babak: "Soal 34 dari 35",
+    file: "lagu/34-Ketahuan.mp3",
+    opsi: [
+      "Tic Band - Dari Awal Ku Tahu",
+      "9 Ball - Kamu Ketahuan",
+      "Numata - Kamu",
+      "Matta Band - Ketahuan"
+    ],
+    kunci: 3
+  },
+  {
+    babak: "Soal 35 dari 35",
+    file: "lagu/35-Bintang-Kehidupan.mp3",
+    opsi: [
+      "Nike Ardilla - Seberkas Sinar",
+      "Nike Ardilla - Surat Undangan",
+      "Nike Ardilla - Bintang Kehidupan",
+      "Nike Adidas - Bintang Lapangan"
+    ],
+    kunci: 2
   }
 ];
